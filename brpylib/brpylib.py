@@ -721,13 +721,12 @@ class NevFile:
             ]
 
             lcomment = self.basic_header["BytesInDataPackets"] - tsBytes - 10
-            comments = np.chararray(
+            comments = np.ndarray(
                 (nPackets, lcomment),
-                1,
-                False,
-                rawdata,
-                tsBytes + 8,
-                (self.basic_header["BytesInDataPackets"], 1),
+                dtype="S1",
+                buffer=rawdata,
+                offset=tsBytes + 8,
+                strides=(self.basic_header["BytesInDataPackets"], 1),
             )
 
             # extract only the "true" comments, distinct from ROI packets
@@ -737,7 +736,7 @@ class NevFile:
             trueCommentsidx = np.asarray(commentPackets)[trueComments]
             textComments = comments[trueCommentsidx]
             textComments[:, -1] = "$"
-            stringarray = textComments.tostring()
+            stringarray = textComments.tobytes()
             stringvector = stringarray.decode("latin-1")
             stringvector = stringvector[0:-1]
             validstrings = stringvector.replace("\x00", "")
@@ -761,7 +760,7 @@ class NevFile:
                 nmCommentsidx = np.asarray(commentPackets)[ROIPackets]
                 nmcomments = comments[nmCommentsidx]
                 nmcomments[:, -1] = ":"
-                nmstringarray = nmcomments.tostring()
+                nmstringarray = nmcomments.tobytes()
                 nmstringvector = nmstringarray.decode("latin-1")
                 nmstringvector = nmstringvector[0:-1]
                 nmvalidstrings = nmstringvector.replace("\x00", "")
